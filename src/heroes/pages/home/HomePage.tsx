@@ -2,18 +2,17 @@ import { CustomBreadCrumbs } from '@/components/custom/CustomBreadCrumbs';
 import { CustomJumbotron } from '@/components/custom/CustomJumbotron';
 import { CustomPagination } from '@/components/custom/CustomPagination';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FavoriteHeroesContext } from '@/context/FavoriteHeroesContext';
 import { useHeroesSummary } from '@/heroes/hooks/useHeroesSummary';
 import { usePaginatedHero } from '@/heroes/hooks/usePaginatedHero';
-import {
-  Heart
-} from "lucide-react";
-import { useMemo } from 'react';
+import { use, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { HeroGrid } from '../../components/HeroGrid';
 import { HeroStats } from '../../components/HeroStats';
 
 export const HomePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { favoriteCount, favorites } = use(FavoriteHeroesContext);
 
   const activeTab = searchParams.get('tab') ?? 'all';
   const page = searchParams.get('page') ?? '1';
@@ -63,8 +62,7 @@ export const HomePage = () => {
                 prev.set('tab', 'favorites');
                 return prev
               })} className="flex items-center gap-2">
-              <Heart className="h-4 w-4" />
-              Favorites (3)
+              Favorites ({favoriteCount})
             </TabsTrigger>
             <TabsTrigger
               value="heroes"
@@ -88,7 +86,7 @@ export const HomePage = () => {
             <HeroGrid heroes={heroesResponse?.heroes ?? []} />
           </TabsContent>
           <TabsContent value='favorites'>
-            <HeroGrid heroes={[]} />
+            <HeroGrid heroes={favorites} />
           </TabsContent>
           <TabsContent value='heroes'>
             <HeroGrid heroes={heroesResponse?.heroes ?? []} />
@@ -100,7 +98,11 @@ export const HomePage = () => {
 
 
         {/* Pagination */}
-        <CustomPagination totalPages={heroesResponse?.pages ?? 1} />
+        {
+          selectedTab !== 'favorites' && (
+            <CustomPagination totalPages={heroesResponse?.pages ?? 1} />
+          )
+        }
       </>
     </>
   )

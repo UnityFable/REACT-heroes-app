@@ -1,10 +1,13 @@
 import { Badge } from '@/components/ui/badge';
+import { FavoriteHeroesContext } from '@/context/FavoriteHeroesContext';
 import { Heart, Trophy, Users, Zap } from 'lucide-react';
+import { use } from 'react';
 import { useHeroesSummary } from '../hooks/useHeroesSummary';
 import { HeroStatCard } from './HeroStatCard';
 
 export const HeroStats = () => {
   const { data: summaryData } = useHeroesSummary();
+  const { favoriteCount } = use(FavoriteHeroesContext);
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -21,8 +24,8 @@ export const HeroStats = () => {
       </HeroStatCard>
 
       <HeroStatCard title='Favoritos' icon={<Heart className="h-4 w-4 text-muted-foreground" />}>
-        <div className="text-2xl font-bold text-red-600">3</div>
-        <p className="text-xs text-muted-foreground">18.8% del total</p>
+        <div className="text-2xl font-bold text-red-600">{favoriteCount}</div>
+        <p className="text-xs text-muted-foreground">{((favoriteCount * 100) / (summaryData?.totalHeroes ?? 0)).toFixed(2)}% del total</p>
       </HeroStatCard>
 
       <HeroStatCard title='Mas Fuerte' icon={<Zap className="h-4 w-4 text-muted-foreground" />}>
