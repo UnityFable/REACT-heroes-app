@@ -9,6 +9,9 @@ export const HeroStats = () => {
   const { data: summaryData } = useHeroesSummary();
   const { favoriteCount } = use(FavoriteHeroesContext);
 
+  if (!summaryData)
+    return (<div>Loading....</div>)
+
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
       <HeroStatCard title='Total de personajes' icon={<Users className="h-4 w-4 text-muted-foreground" />}>
@@ -24,8 +27,8 @@ export const HeroStats = () => {
       </HeroStatCard>
 
       <HeroStatCard title='Favoritos' icon={<Heart className="h-4 w-4 text-muted-foreground" />}>
-        <div className="text-2xl font-bold text-red-600">{favoriteCount}</div>
-        <p className="text-xs text-muted-foreground">{((favoriteCount * 100) / (summaryData?.totalHeroes ?? 0)).toFixed(2)}% del total</p>
+        <div className="text-2xl font-bold text-red-600" data-testid="favorite-count">{favoriteCount}</div>
+        <p className="text-xs text-muted-foreground" data-testid="favorite-percentage">{((favoriteCount * 100) / (summaryData?.totalHeroes ?? 0)).toFixed(2)}% del total</p>
       </HeroStatCard>
 
       <HeroStatCard title='Mas Fuerte' icon={<Zap className="h-4 w-4 text-muted-foreground" />}>

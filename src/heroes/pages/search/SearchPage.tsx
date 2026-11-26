@@ -1,10 +1,11 @@
 import { CustomBreadCrumbs } from '@/components/custom/CustomBreadCrumbs';
 import { CustomJumbotron } from '@/components/custom/CustomJumbotron';
+import { searchHeroesAction } from '@/heroes/actions/search-heroes.action';
 import { HeroGrid } from '@/heroes/components/HeroGrid';
-import { useSearchHeroes } from '@/heroes/hooks/useSearchHeroes';
+import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
 import { HeroStats } from '../../components/HeroStats';
 import { SearchControls } from './ui/SearchControls';
-import { useSearchParams } from 'react-router';
 
 export const SearchPage = () => {
   const [searchParams] = useSearchParams();
@@ -12,7 +13,11 @@ export const SearchPage = () => {
   const name = searchParams.get('name') ?? '';
   const strength = searchParams.get('strength') ?? '';
 
-  const { data: heroes = [] } = useSearchHeroes({ name, strength });
+  const { data: heroes = [] } = useQuery({
+    queryKey: ['search-heroes', { name, strength }],
+    queryFn: () => searchHeroesAction({name, strength}),
+    staleTime: 1000 * 60 * 5,
+  });
 
   return (
     <>
